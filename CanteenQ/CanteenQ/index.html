@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+  <meta name="theme-color" content="#FF6B35"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+  <meta name="apple-mobile-web-app-title" content="CanteenQ"/>
+  <title>CanteenQ</title>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"/>
+
+  <!-- Firebase -->
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+
+  <!-- QR Code -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <!-- App Styles -->
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+<!-- ══ LOGIN ══ -->
+<div id="login-screen">
+  <div class="login-hero">
+    <div class="login-logo">
+  <img src="C:\Users\Kumaran M\OneDrive\Desktop\img2.png" alt="CanteenQ Logo" style="width:60px;height:60px;border-radius:50%;object-fit:cover;"/>
+</div>
+    <h1>CanteenQ</h1>
+    <p>CanteenQ · TVK TECHNOLOGIES, Main Building</p>
+  </div>
+  <div class="login-body">
+    <h2>Welcome! 👋</h2>
+    <p class="login-sub">Login with your student details to place orders</p>
+    <div class="fg"><label>Full Name</label><input type="text" id="ln" placeholder="e.g. Kumaran S" autocomplete="name"/><div class="ferr" id="en">Please enter your name</div></div>
+    <div class="fg"><label>Student ID</label><input type="text" id="li" placeholder="e.g.TVK2024001"/><div class="ferr" id="ei">Please enter a valid Student ID</div></div>
+    <div class="fg"><label>Phone Number</label><input type="tel" id="lp" placeholder="10-digit mobile number" maxlength="10"/><div class="ferr" id="ep">Enter a valid 10-digit number</div></div>
+    <button class="login-btn" id="login-btn">Continue to Order →</button>
+    <p class="login-note">🔒 Your data is only used to process canteen orders</p>
+  </div>
+</div>
+<!-- ══ MAIN APP ══ -->
+<div id="main-app">
+
+  <header class="app-header">
+    <div class="header-top">
+      <div>
+        <div class="loc-label">Delivering to</div>
+        <div class="loc-name">TVK TECHNOLOGIES ▾</div>
+      </div>
+      <div class="header-actions">
+        <div class="user-chip" id="user-chip">
+          <div class="user-avatar" id="uav">?</div>
+          <span class="user-name" id="uname">Student</span>
+        </div>
+        <button class="header-btn" id="hcart"><span>🛒</span><span class="cart-badge" id="cart-badge">0</span></button>
+      </div>
+    </div>
+    <div class="search-bar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#93959F" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="search" id="search-input" placeholder="Search dishes, categories…"/>
+    </div>
+  </header>
+
+  <div class="banners-scroll">
+    <div class="banner banner-1"><span class="banner-emoji">🥞</span><div class="banner-tag">Today's Special</div><div class="banner-title">Fresh Breakfast<br>Every Morning</div><div class="banner-sub">Starting at ₹30</div></div>
+    <div class="banner banner-2"><span class="banner-emoji">🍛</span><div class="banner-tag">Lunch Deal</div><div class="banner-title">Combo Meals<br>for Less</div><div class="banner-sub">Save up to ₹50</div></div>
+    <div class="banner banner-3"><span class="banner-emoji">☕</span><div class="banner-tag">Snack Time</div><div class="banner-title">Chai &amp; Snacks Combo</div><div class="banner-sub">Only ₹45</div></div>
+  </div>
+
+  <div class="cats-scroll" id="category-tabs">
+    <div class="cat-pill active" data-cat="All">🍽️ All</div>
+    <div class="cat-pill" data-cat="Breakfast">🌅 Breakfast</div>
+    <div class="cat-pill" data-cat="Lunch">🍱 Lunch</div>
+    <div class="cat-pill" data-cat="Snacks">🧃 Snacks</div>
+  </div>
+
+  <section class="menu-section" id="menu-list"></section>
+
+  <div class="orders-screen" id="orders-screen">
+    <p class="orders-title">📋 My Orders</p>
+    <div id="orders-list"></div>
+  </div>
+
+  <div class="print-area" id="print-area">
+    <h2 style="text-align:center">CanteenQ</h2>
+    <p style="text-align:center;font-size:.9rem;color:#444">TVK TECHNOLOGIES, Main Building</p>
+    <p id="pdate" style="text-align:center;font-size:.78rem;color:#666;margin:4px 0 10px"></p>
+    <p id="pstu" style="margin-bottom:8px;font-size:.82rem"></p>
+    <table id="ptable"><tbody></tbody></table>
+    <p style="text-align:center;margin-top:14px;font-size:.82rem;color:#666">Thank you! Come again 😊</p>
+  </div>
+
+  <div class="overlay" id="overlay"></div>
+
+  <!-- Cart Sheet -->
+  <div class="sheet" id="cart-sheet" style="background:var(--bg);max-height:90vh;overflow-y:auto;padding-bottom:20px">
+    <div class="shdl"></div>
+    <div class="shd"><span class="sht">Your Cart</span><button class="shc" id="close-cart">✕</button></div>
+  <div class="cart-rest"><span style="font-size:1.8rem">🏫</span><div><div style="font-weight:900;font-size:.9rem">CanteenQ</div><div style="font-size:.73rem;color:var(--text3);font-weight:600">TVK TECHNOLOGIES, Main Building</div></div></div>
+    <div class="cart-items-list" id="cart-items"></div>
+    <p class="empty-cart" id="cart-empty" hidden>🍽️ Your cart is empty!<br><small>Add some delicious items.</small></p>
+    <div class="bill-box" id="bill-box">
+      <div class="bill-title">Bill Details</div>
+      <div class="bill-row"><span>Item Total</span><span id="bsub">₹0.00</span></div>
+      <div class="bill-row"><span>Delivery</span><span style="color:var(--green)">FREE</span></div>
+      <div class="bill-row bill-row-total"><span>To Pay</span><span id="btotal">₹0.00</span></div>
+    </div>
+    <div class="savings-chip" id="savings-chip" style="display:none">🎉 Saving <strong id="savamt"></strong> on this order!</div>
+    <button class="checkout-btn" id="checkout-btn"><span>Proceed to Pay</span><span id="ctotal">₹0.00 →</span></button>
+    <p style="text-align:center;font-size:.72rem;color:var(--text3);font-weight:700;margin-top:10px;padding:0 16px">By placing order, you agree to canteen T&amp;C</p>
+  </div>
+
+  <!-- Cart Bar -->
+  <div class="cart-bar hidden" id="cart-bar">
+    <div><div class="cb-count" id="cbcount">0 items</div><div class="cb-total" id="cbtotal">₹0.00</div></div>
+    <button class="cb-btn">View Cart →</button>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-nav="home"><div class="nav-dot"></div><span class="nav-icon">🏠</span><span class="nav-label">Home</span></button>
+    <button class="nav-item" data-nav="search"><div class="nav-dot"></div><span class="nav-icon">🔍</span><span class="nav-label">Search</span></button>
+    <button class="nav-item" data-nav="orders"><div class="nav-dot"></div><span class="nav-icon">📋</span><span class="nav-label">Orders</span></button>
+    <button class="nav-item" data-nav="profile"><div class="nav-dot"></div><span class="nav-icon">👤</span><span class="nav-label">Profile</span></button>
+  </nav>
+
+  <button class="admin-fab" id="admin-fab">＋</button>
+
+  <!-- Admin Sheet -->
+  <div class="sheet" id="admin-sheet">
+    <div class="shdl"></div>
+    <div style="padding:16px 16px 0"><div class="adm-title">➕ Add New Menu Item</div>
+    <div class="ff"><label>Item Name</label><input type="text" id="fn" class="fi" placeholder="e.g. Chicken Biryani"/></div>
+    <div class="frow">
+      <div class="ff"><label>Price (₹)</label><input type="number" id="fp" class="fi" placeholder="120" min="1"/></div>
+      <div class="ff"><label>Category</label><select id="fc" class="fi"><option value="Breakfast">Breakfast</option><option value="Lunch">Lunch</option><option value="Snacks">Snacks</option></select></div>
+    </div>
+    <button class="adm-btn" id="admin-submit">Add to Menu ✓</button></div>
+  </div>
+
+  <!-- Profile Sheet -->
+  <div class="sheet" id="profile-sheet">
+    <div class="shdl"></div>
+    <div style="padding:16px">
+      <div class="profile-hdr">
+        <div class="profile-av" id="pav">?</div>
+        <div class="profile-nm" id="pnm">Student</div>
+        <div class="profile-id" id="pid">ID: —</div>
+      </div>
+      <div class="pitem" id="notif-row"><span class="pitem-icon">🔔</span><span class="pitem-label">Enable Notifications</span><span id="notif-status" style="margin-left:auto;font-size:.72rem;font-weight:700;color:var(--text3)">Off</span></div>
+      <div class="pitem" id="print-last-btn"><span class="pitem-icon">🖨️</span><span class="pitem-label">Print Last Bill</span></div>
+      <div class="pitem"><span class="pitem-icon">ℹ️</span><span class="pitem-label">CanteenQ v4.0</span></div>
+      <button class="logout-btn" id="logout-btn">🚪 Logout</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PAYMENT MODAL ══ -->
+<div class="pay-modal" id="pay-modal">
+  <div class="pay-sheet">
+    <div class="shdl"></div>
+    <div class="pay-hdr">
+      <div><div class="pay-title">Choose Payment</div><div class="pay-sub">Secure · Fast · Easy</div></div>
+      <div class="pay-chip" id="pay-chip">₹0.00</div>
+    </div>
+    <div class="upi-section">
+      <div class="upi-lbl">Scan QR Code to Pay via UPI</div>
+      <div id="qr-code"></div>
+      <div class="upi-id-box"><span class="upi-id-text">CanteenQ.@upi</span><button class="copy-btn" id="copy-upi">Copy</button></div>
+    </div>
+    <div class="pay-divider">or choose method</div>
+    <div class="pay-methods">
+      <div class="pay-method sel" data-m="upi"><span class="pmi">📱</span><div><div class="pmn">UPI / GPay / PhonePe</div><div class="pms">Pay using any UPI app</div></div><div class="pmr"></div></div>
+      <div class="pay-method" data-m="cash"><span class="pmi">💵</span><div><div class="pmn">Cash on Delivery</div><div class="pms">Pay at the counter</div></div><div class="pmr"></div></div>
+      <div class="pay-method" data-m="card"><span class="pmi">💳</span><div><div class="pmn">Debit / Credit Card</div><div class="pms">Swipe at counter POS</div></div><div class="pmr"></div></div>
+    </div>
+    <button class="pay-now-btn" id="pay-now-btn">✓ Confirm &amp; Place Order</button>
+  </div>
+</div>
+
+<!-- ══ SUCCESS ══ -->
+<div class="suc-modal" id="suc-modal">
+  <div class="suc-card">
+    <div class="suc-icon">✓</div>
+    <div class="suc-title">Order Placed! 🎉</div>
+    <div class="suc-sub">Your food is being prepared</div>
+    <div class="oid-chip" id="suc-oid">Order #—</div>
+    <div style="font-size:.82rem;color:var(--text3);font-weight:600;margin-bottom:20px">Estimated time: <strong style="color:var(--text)">15–20 mins</strong></div>
+    <button class="suc-btn" id="suc-done">View My Orders 📋</button>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast-container" id="toast-container"></div>
+
+<!-- App Script -->
+<script src="app.js"></script>
+
+</body>
+</html>
